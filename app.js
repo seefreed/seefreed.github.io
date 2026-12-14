@@ -109,6 +109,7 @@ function practice(course, original){
     </section>
    </div>`;
   const audio=new Audio(), bar=$('#seek'), play=$('#play'), mode=$('#mode'), speed=$('#speed');
+  audio.loop=true;
   const rows=cues.map(([a,b,text],i)=>{
     const row=document.createElement('button');
     row.className='line';
@@ -173,18 +174,18 @@ function practice(course, original){
       }
     });
   }
-  function start(i,loop,go=true,position=0){
+  function start(i,singleSentence,go=true,position=0){
     version++;
     audio.pause();
-    single=audio.loop=loop;
-    audio.src='data:audio/mpeg;base64,'+(loop?clips[i]:full);
+    single=singleSentence;
+    audio.src='data:audio/mpeg;base64,'+(single?clips[i]:full);
     applyRate();
     audio.currentTime=position;
-    mode.innerHTML=icon(loop?'repeat':'list')+(loop?'单句':'全文');
-    mode.title=loop?'切换到全文播放':'循环当前句';
+    mode.innerHTML=icon('repeat')+(single?'单句循环':'全文循环');
+    mode.title=single?'切换到全文循环':'切换到单句循环';
     mode.setAttribute('aria-label',mode.title);
-    mode.setAttribute('aria-pressed',loop);
-    bar.max=loop?cues[i][1]-cues[i][0]+.45:cues.at(-1)[1];
+    mode.setAttribute('aria-pressed',single);
+    bar.max=single?cues[i][1]-cues[i][0]+.45:cues.at(-1)[1];
     highlight(i,go);
     sync();
     updatePlay();
