@@ -1,0 +1,211 @@
+'use strict';
+const courses = [
+  {id:'Airplanes', title:'飞机', time:'00:59', count:15},
+  {id:'Coffee', title:'咖啡', time:'00:58', count:15}
+];
+const page = document.documentElement.dataset.page;
+const $ = selector => document.querySelector(selector);
+const pad = n => String(n).padStart(2,'0');
+const clock = t => pad(Math.floor(t/60)) + ':' + pad(Math.floor(t%60));
+const stamp = t => clock(t) + '.' + String(Math.round(t*1000)%1000).padStart(3,'0');
+const paths = {
+  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
+  moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+  auto:'M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm8 14v3m-4 0h8',
+  back:'M20 12H4m7-7-7 7 7 7',
+  arrow:'M4 12h16m-7-7 7 7-7 7',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+  text:'M4 5h16M4 12h16M4 19h10',
+  repeat:'M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3',
+  list:'M3 5h18M3 12h10M3 19h10M17 10l5 5-5 5Z',
+  play:'M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z',
+  pause:'M6 4h4v16H6zM14 4h4v16h-4z',
+  prev:'M4 4h3v16H4zM20 4L8 12l12 8z',
+  next:'M17 4h3v16h-3zM4 4l12 8-12 8z',
+  wave:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'
+};
+function icon(name) {
+  const solid = ['play','pause','prev','next'].includes(name);
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${solid?'currentColor':'none'}"
+    stroke="${solid?'none':'currentColor'}" stroke-width="1.9" stroke-linecap="round"
+    stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+}
+const main = $('main');
+$('header').innerHTML = `<div class="wrap top">
+  <a class="brand" href="index.html"><i>${icon('wave')}</i>听刻<span>Listen A Minute</span></a>
+  <div class="themes" role="group" aria-label="外观"></div>
+</div>`;
+for(const [value,label,symbol] of [['light','浅色','sun'],['auto','跟随系统','auto'],['dark','深色','moon']]){
+  const b = document.createElement('button');
+  b.title = label;
+  b.setAttribute('aria-label',label);
+  b.setAttribute('aria-pressed',document.documentElement.dataset.theme===value);
+  b.innerHTML = icon(symbol);
+  b.onclick = () => {
+    setTheme(value);
+    storage.write('theme',value);
+    for(const el of $('.themes').children) el.setAttribute('aria-pressed',el===b);
+  };
+  $('.themes').append(b);
+}
+function cover(c,i){
+  return `<div class="cover"><img alt="" src="assets/${c.id}.svg"><span>LESSON ${pad(i+1)}</span></div>`;
+}
+function library(){
+  main.className='wrap library';
+  main.innerHTML = `
+    <section class="hero">
+      <div><b>${icon('wave')} LISTEN A MINUTE</b>
+      <h1>一分钟英语精听<span>。</span></h1>
+      <p>听全文，逐句循环跟读。</p></div>
+      <img src="assets/headphones.svg" alt="">
+    </section>
+    <div class="sectionTitle"><h2>全部课程</h2><span>共 ${courses.length} 课</span></div>
+    <div class="grid">${courses.map((c,i)=>`
+      <a class="card" href="${c.id}.html">
+        ${cover(c,i)}
+        <div class="summary"><div><h3 lang="en">${c.id} <small lang="zh-CN">${c.title}</small></h3>
+        <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句</div></div>
+        <i>${icon('arrow')}</i></div>
+      </a>`).join('')}</div>
+    <footer>音频与原文来自 Sean Banville · Listen A Minute</footer>`;
+}
+function practice(course, {cues,full,clips}){
+  const n = courses.indexOf(course);
+  const other = courses[(n+1)%courses.length];
+  main.className='wrap lesson';
+  main.innerHTML=`
+   <nav><a href="index.html">${icon('back')}全部课程</a>
+   <a href="${other.id}.html">${n+1<courses.length?'下一课':'上一课'} · ${other.id} ${icon('arrow')}</a></nav>
+   <div class="columns">
+    <div class="panel">
+      ${cover(course,n)}
+      <div class="title"><h1>${course.id} <small>${course.title}</small></h1><p>Sean Banville · ${course.time}</p></div>
+      <section class="controls" aria-label="播放器">
+       <div class="status"><button id="locate" title="定位当前句"></button><span id="position"></span></div>
+       <input id="seek" type="range" aria-label="播放进度" value="0" min="0" step=".001">
+       <div class="buttons">
+        <button id="mode"></button>
+        <button id="prev" aria-label="上一句">${icon('prev')}</button>
+        <button id="play"></button>
+        <button id="next" aria-label="下一句">${icon('next')}</button>
+        <label class="rate"><span></span><select id="speed" aria-label="播放速度">
+        ${[0.5,0.75,1,1.25,1.5,2].map(v=>`<option value="${v}">${v}×</option>`).join('')}
+        </select></label>
+       </div>
+       <div role="alert"></div>
+      </section>
+    </div>
+    <section class="script">
+      <div class="sectionTitle"><h2>逐句精听</h2><span>点选句子循环播放</span></div>
+      <article></article>
+    </section>
+   </div>`;
+  const audio=new Audio(), bar=$('#seek'), play=$('#play'), mode=$('#mode'), speed=$('#speed');
+  const rows=cues.map(([a,b,text],i)=>{
+    const row=document.createElement('button');
+    row.className='line';
+    row.innerHTML=`<span class="number">${pad(i+1)}</span>
+       <span class="words"><time>${stamp(a)} – ${stamp(b)}</time><span lang="en"></span></span>${icon('repeat')}`;
+    row.querySelector('[lang]').textContent=text;
+    row.onclick=()=>start(i,true,true);
+    $('article').append(row);
+    return row;
+  });
+  let index=-1, single=false, version=0;
+  speed.value=storage.read('rate','1');
+  if(!speed.value) speed.value='1';
+  function applyRate(){
+    audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value);
+    $('.rate span').textContent=speed.value+'×';
+  }
+  speed.onchange=()=>{applyRate(); storage.write('rate',speed.value)};
+  const mobile=matchMedia('(max-width: 760px)');
+  function follow(force=false){
+    const r=rows[index].getBoundingClientRect();
+    const bottom=mobile.matches ? $('.controls').getBoundingClientRect().top : innerHeight;
+    if(force || r.top<8 || r.bottom>bottom-8){
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollBy({top:r.top-Math.max(8,(bottom-r.height)*.4),behavior:reduced?'instant':'smooth'});
+    }
+  }
+  $('#locate').onclick=()=>follow(true);
+  function highlight(i,scroll){
+    if(i===index) return;
+    if(index>=0) rows[index].removeAttribute('aria-current');
+    index=i;
+    rows[i].setAttribute('aria-current','true');
+    $('#locate').innerHTML=icon('wave')+course.id+' · '+pad(i+1)+' / '+rows.length;
+    if(scroll) follow();
+  }
+  const display = seconds => single ? seconds.toFixed(1)+'s' : clock(seconds);
+  function sync(){
+    const t=audio.currentTime;
+    const duration=Number(bar.max);
+    bar.value=t;
+    bar.style.setProperty('--fill',Math.min(100,100*t/duration)+'%');
+    $('#position').textContent=display(t)+' / '+display(duration);
+    if(!single){
+      let i=0;
+      while(i+1<rows.length && cues[i+1][0]<=t) i++;
+      highlight(i,!audio.paused);
+    }
+  }
+  function updatePlay(){
+    const stopped=audio.paused;
+    play.innerHTML=icon(stopped?'play':'pause');
+    play.setAttribute('aria-label',stopped?'播放':'暂停');
+
+  }
+  function run(){
+    const id=version;
+    $('[role=alert]').textContent='';
+    audio.play().catch(e=>{
+      if(version===id && e.name!=='AbortError') $('[role=alert]').textContent='无法播放，请刷新页面重试。';
+    });
+  }
+  function start(i,loop,go=true,position=0){
+    version++;
+    audio.pause();
+    single=audio.loop=loop;
+    audio.src='data:audio/mpeg;base64,'+(loop?clips[i]:full);
+    applyRate();
+    audio.currentTime=position;
+    mode.innerHTML=icon(loop?'repeat':'list')+(loop?'单句':'全文');
+    mode.title=loop?'切换到全文播放':'循环当前句';
+    mode.setAttribute('aria-label',mode.title);
+    mode.setAttribute('aria-pressed',loop);
+    bar.max=loop?cues[i][1]-cues[i][0]+.45:cues.at(-1)[1];
+    highlight(i,go);
+    sync();
+    updatePlay();
+    if(go) run();
+  }
+  mode.onclick=()=>start(index,!single,true,single?cues[index][0]:0);
+  play.onclick=()=>{
+    if(audio.paused) run();
+    else audio.pause();
+    updatePlay();
+  };
+  function step(d){
+    const i=(index+d+rows.length)%rows.length;
+    if(single) start(i,true);
+    else {audio.currentTime=cues[i][0];highlight(i,true);run()}
+  }
+  $('#prev').onclick=()=>step(-1);
+  $('#next').onclick=()=>step(1);
+  bar.oninput=()=>{audio.currentTime=Number(bar.value);sync()};
+  audio.onplay=audio.onpause=audio.onended=updatePlay;
+  audio.ontimeupdate=sync;
+  audio.onloadedmetadata=()=>{bar.max=audio.duration;applyRate();sync()};
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Space' && !e.target.closest('button,input,select,a')){
+      e.preventDefault();
+      if(!e.repeat) play.click();
+    }
+  });
+  start(0,false,false);
+}
+if(page==='index') library();
+else if(window.lesson) practice(courses.find(c=>c.id===page),window.lesson);
+else main.textContent='课程未加载，请刷新重试。';
