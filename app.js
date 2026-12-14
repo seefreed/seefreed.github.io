@@ -1,9 +1,10 @@
 'use strict';
+const voices = [
+  ['Sean','原声'], ['Heart','美式女声'], ['George','英式男声'], ['Emma','英式女声']
+];
 const courses = [
-  {id:'Airplanes', title:'飞机', time:'00:59', count:15, voices:[
-    ['Sean','原声'], ['Heart','美式女声'], ['George','英式男声'], ['Emma','英式女声']
-  ]},
-  {id:'Coffee', title:'咖啡', time:'00:58', count:15}
+  {id:'Airplanes', title:'飞机', time:'00:59', count:15, voices},
+  {id:'Coffee', title:'咖啡', time:'00:58', count:15, voices}
 ];
 const page = document.documentElement.dataset.page;
 const $ = selector => document.querySelector(selector);
@@ -67,7 +68,7 @@ function library(){
       <a class="card" href="${c.id}.html">
         ${cover(c,i)}
         <div class="summary"><div><h3 lang="en">${c.id} <small lang="zh-CN">${c.title}</small></h3>
-        <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句${c.voices ? '<span></span>4 种音色' : ''}</div></div>
+        <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句${c.voices ? `<span></span>${c.voices.length} 种音色` : ''}</div></div>
         <i>${icon('arrow')}</i></div>
       </a>`).join('')}</div>
     <footer>原声与原文来自 Sean Banville · Listen A Minute</footer>`;
