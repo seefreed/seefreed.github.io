@@ -1,6 +1,8 @@
 'use strict';
 const courses = [
-  {id:'Airplanes', title:'飞机', time:'00:59', count:15},
+  {id:'Airplanes', title:'飞机', time:'00:59', count:15, voices:[
+    ['Sean','原声'], ['Heart','美式女声'], ['George','英式男声'], ['Emma','英式女声']
+  ]},
   {id:'Coffee', title:'咖啡', time:'00:58', count:15}
 ];
 const page = document.documentElement.dataset.page;
@@ -65,15 +67,16 @@ function library(){
       <a class="card" href="${c.id}.html">
         ${cover(c,i)}
         <div class="summary"><div><h3 lang="en">${c.id} <small lang="zh-CN">${c.title}</small></h3>
-        <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句</div></div>
+        <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句${c.voices ? '<span></span>4 种音色' : ''}</div></div>
         <i>${icon('arrow')}</i></div>
       </a>`).join('')}</div>
-    <footer>音频与原文来自 Sean Banville · Listen A Minute</footer>`;
+    <footer>原声与原文来自 Sean Banville · Listen A Minute</footer>`;
 }
-function practice(course, {cues,full,clips}){
+function practice(course, original){
+  let {cues,full,clips}=original;
   const n = courses.indexOf(course);
   const other = courses[(n+1)%courses.length];
-  main.className='wrap lesson';
+  main.className='wrap lesson'+(course.voices?' multi':'');
   main.innerHTML=`
    <nav><a href="index.html">${icon('back')}全部课程</a>
    <a href="${other.id}.html">${n+1<courses.length?'下一课':'上一课'} · ${other.id} ${icon('arrow')}</a></nav>
@@ -82,6 +85,9 @@ function practice(course, {cues,full,clips}){
       ${cover(course,n)}
       <div class="title"><h1>${course.id} <small>${course.title}</small></h1><p>Sean Banville · ${course.time}</p></div>
       <section class="controls" aria-label="播放器">
+       ${course.voices ? `<div class="voices" role="group" aria-label="朗读音色">
+         ${course.voices.map(([name,label],i)=>`<button aria-pressed="${i===0}" title="${name} · ${i?'AI 合成':'原声'}">${name}<small>${label}</small></button>`).join('')}
+       </div>` : ''}
        <div class="status"><button id="locate" title="定位当前句"></button><span id="position"></span></div>
        <input id="seek" type="range" aria-label="播放进度" value="0" min="0" step=".001">
        <div class="buttons">
@@ -99,6 +105,7 @@ function practice(course, {cues,full,clips}){
     <section class="script">
       <div class="sectionTitle"><h2>逐句精听</h2><span>点选句子循环播放</span></div>
       <article></article>
+      ${course.voices ? '<footer>原声 · Sean Banville<br>Heart、George 和 Emma 由 Kokoro AI 合成</footer>' : ''}
     </section>
    </div>`;
   const audio=new Audio(), bar=$('#seek'), play=$('#play'), mode=$('#mode'), speed=$('#speed');
@@ -161,7 +168,9 @@ function practice(course, {cues,full,clips}){
     const id=version;
     $('[role=alert]').textContent='';
     audio.play().catch(e=>{
-      if(version===id && e.name!=='AbortError') $('[role=alert]').textContent='无法播放，请刷新页面重试。';
+      if(version===id && e.name!=='AbortError'){
+        $('[role=alert]').textContent=e.name==='NotAllowedError'?'请点播放键开始试听。':'无法播放，请刷新页面重试。';
+      }
     });
   }
   function start(i,loop,go=true,position=0){
@@ -183,18 +192,20 @@ function practice(course, {cues,full,clips}){
   }
   mode.onclick=()=>start(index,!single,true,single?cues[index][0]:0);
   play.onclick=()=>{
+    version++;
     if(audio.paused) run();
     else audio.pause();
     updatePlay();
   };
   function step(d){
+    version++;
     const i=(index+d+rows.length)%rows.length;
     if(single) start(i,true);
     else {audio.currentTime=cues[i][0];highlight(i,true);run()}
   }
   $('#prev').onclick=()=>step(-1);
   $('#next').onclick=()=>step(1);
-  bar.oninput=()=>{audio.currentTime=Number(bar.value);sync()};
+  bar.oninput=()=>{version++;audio.currentTime=Number(bar.value);sync()};
   audio.onplay=audio.onpause=audio.onended=updatePlay;
   audio.ontimeupdate=sync;
   audio.onloadedmetadata=()=>{bar.max=audio.duration;applyRate();sync()};
@@ -203,6 +214,53 @@ function practice(course, {cues,full,clips}){
       e.preventDefault();
       if(!e.repeat) play.click();
     }
+  });
+  // Load alternate recordings on demand. Reuse the transcript but update
+  // every timestamp because each voice reads at a different pace.
+  const buttons = [...document.querySelectorAll('.voices button')];
+  const loads = new Map();
+  function loadTrack(name){
+    if(!loads.has(name)){
+      const script = document.createElement('script');
+      script.src = `lessons/${course.id}/${name}.js`;
+      loads.set(name,new Promise((resolve,reject)=>{
+        script.onload=()=>original[name] ? resolve(original[name]) : reject();
+        script.onerror=reject;
+        document.head.append(script);
+      }));
+    }
+    return loads.get(name);
+  }
+  buttons.forEach((button,i)=>{
+    const [name,label]=course.voices[i];
+    button.onclick=async()=>{
+      const request=++version;
+      audio.pause();
+      let track=original;
+      if(i){
+        button.querySelector('small').textContent='加载中…';
+        try {
+          track=await loadTrack(name);
+        } catch {
+          loads.delete(name);
+          if(request===version) $('[role=alert]').textContent='音色加载失败，请重新点选。';
+          return;
+        } finally {
+          button.querySelector('small').textContent=label;
+        }
+      }
+      if(request!==version) return;
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+      cues=i ? track.timing : original.cues;
+      full=track.full;
+      clips=track.clips;
+      rows.forEach((row,k)=>{
+        const [a,b]=cues[k];
+        row.querySelector('time').textContent=stamp(a)+' – '+stamp(b);
+      });
+      $('.title p').textContent=i ? `${name} · AI 合成 · ${label}` : `Sean Banville · ${course.time}`;
+      start(index,single,true,single?0:cues[index][0]);
+    };
   });
   start(0,false,false);
 }
