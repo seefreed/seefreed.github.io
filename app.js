@@ -108,7 +108,7 @@ function practice(course, original){
       </section>
     </div>
     <section class="script">
-      <div class="sectionTitle"><h2>逐句精听</h2><span>点选句子循环播放</span></div>
+      <div class="sectionTitle"><h2>逐句精听</h2><span>点句子连续播放，点右侧复读</span></div>
       <article id="transcript"></article>
       ${course.voices ? '<footer>原声 · Sean Banville<br>Heart、George 和 Emma 由 Kokoro AI 合成</footer>' : ''}
     </section>
@@ -116,12 +116,14 @@ function practice(course, original){
   const audio=new Audio(), bar=$('#seek'), play=$('#play'), mode=$('#mode'), speed=$('#speed');
   audio.loop=true;
   const rows=cues.map(([a,b,text],i)=>{
-    const row=document.createElement('button');
+    const row=document.createElement('div');
     row.className='line';
-    row.innerHTML=`<span class="number">${pad(i+1)}</span>
-       <span class="words"><time>${stamp(a)} – ${stamp(b)}</time><span lang="en"></span></span>${icon('repeat')}`;
+    row.innerHTML=`<button class="play-from" title="从第 ${i+1} 句开始连续播放"><span class="number">${pad(i+1)}</span>
+       <span class="words"><time>${stamp(a)} – ${stamp(b)}</time><span lang="en"></span></span></button>
+       <button class="repeat-line" aria-label="单句循环第 ${i+1} 句" title="单句循环" aria-pressed="false">${icon('repeat')}</button>`;
     row.querySelector('[lang]').textContent=text;
-    row.onclick=()=>start(i,true,true);
+    row.querySelector('.play-from').onclick=()=>playFrom(i);
+    row.querySelector('.repeat-line').onclick=()=>start(i,true);
     $('article').append(row);
     return row;
   });
@@ -197,7 +199,9 @@ function practice(course, original){
   function start(i,singleSentence,go=true,position=0){
     version++;
     audio.pause();
+    if(index>=0) rows[index].querySelector('.repeat-line').setAttribute('aria-pressed',false);
     single=singleSentence;
+    if(single) rows[i].querySelector('.repeat-line').setAttribute('aria-pressed',true);
     audio.src='data:audio/mpeg;base64,'+(single?clips[i]:full);
     applyRate();
     audio.currentTime=position;
@@ -218,11 +222,18 @@ function practice(course, original){
     else audio.pause();
     updatePlay();
   };
-  function step(d){
+  function playFrom(i){
+    const time=cues[i][0];
+    if(single) return start(i,false,true,time);
     version++;
+    audio.currentTime=time;
+    highlight(i,true);
+    run();
+  }
+  function step(d){
     const i=(index+d+rows.length)%rows.length;
     if(single) start(i,true);
-    else {audio.currentTime=cues[i][0];highlight(i,true);run()}
+    else playFrom(i);
   }
   $('#prev').onclick=()=>step(-1);
   $('#next').onclick=()=>step(1);

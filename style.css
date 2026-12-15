@@ -65,17 +65,21 @@ nav svg {width:18px}
 .panel {position:sticky; top:20px}
 .title {padding:22px 22px 16px}
 .script .sectionTitle {margin:0 0 16px}
-.line {width:100%; display:flex; text-align:left; align-items:center; padding:19px 22px; gap:17px; scroll-margin:12px}
+.line {display:flex; align-items:center; scroll-margin:12px}
+.play-from {flex:1; min-width:0; display:flex; text-align:left; align-items:center; align-self:stretch; padding:19px 8px 19px 22px; gap:17px}
+.repeat-line {display:grid; place-items:center; width:44px; height:44px; margin-right:9px; border-radius:50%; flex-shrink:0; color:var(--muted)}
+.repeat-line[aria-pressed=true] {color:white; background:var(--primary)}
+.line button {scroll-margin:inherit}
 .line+.line {border-top:1px solid var(--edge)}
 .number {font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
 .words {flex:1; font:18px/1.5 Arial,sans-serif}
 time {display:block; color:var(--muted); font:12px/1.45 ui-monospace,monospace; margin-bottom:5px}
 .listening-only .words [lang] {display:none}
 .listening-only time {margin:0}
-.line svg {color:var(--muted); opacity:.7; width:18px}
+.repeat-line svg {width:19px; height:19px}
 .line[aria-current] {background:var(--tint); box-shadow:inset 4px 0 var(--accent)}
-.line[aria-current] :is(time,svg,.number) {color:var(--accent); opacity:1}
-.line:focus-visible {outline-offset:-3px}
+.line[aria-current] :is(time,.number) {color:var(--accent); opacity:1}
+.line button:focus-visible {outline-offset:-3px}
 .controls {padding:0 20px 24px; background:var(--paper)}
 .status {color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums}
 #locate {min-height:36px; gap:6px; font-size:13px; color:var(--accent); font-weight:600}
@@ -102,7 +106,8 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
   .card:hover {transform:translateY(-4px); box-shadow:0 10px 27px #2417481c}
   .card:hover i {color:white; background:var(--primary)}
   .themes button:hover,nav a:hover {color:var(--accent)}
-  .line:not([aria-current]):hover,.buttons button:hover {background:var(--bg)}
+  .repeat-line[aria-pressed=false]:hover {color:var(--accent); background:var(--bg)}
+  .line:not([aria-current]) .play-from:hover,.buttons button:hover {background:var(--bg)}
 }
 @media(max-width:760px){
   .wrap {width:min(92%,560px)}
@@ -137,7 +142,9 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
   .title {padding:0}
   .title p {font-size:13px; margin-top:5px}
   .script .sectionTitle {margin:23px 0 12px}
-  .line {padding:16px 13px; gap:11px; scroll-margin-bottom:calc(165px + env(safe-area-inset-bottom))}
+  .play-from {padding:16px 5px 16px 13px; gap:11px}
+  .repeat-line {margin-right:3px}
+  .line {scroll-margin-bottom:calc(165px + env(safe-area-inset-bottom))}
   .words {font-size:17px}
   time,.number {font-size:11px}
   .controls {position:fixed; bottom:0; left:0; right:0; z-index:3; border-top:1px solid var(--edge);
@@ -149,7 +156,7 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
 @media(max-width:355px){
   .hero p {font-size:12px}
   .hero img {right:-9%}
-  .line {gap:8px; padding-inline:11px}
+  .play-from {gap:8px; padding-left:11px}
   .words {font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
