@@ -72,6 +72,8 @@ nav svg {width:18px}
 .number {font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
 .words {flex:1; font:18px/1.5 Arial,sans-serif}
 time {display:block; color:var(--muted); font:12px/1.45 ui-monospace,monospace; margin-bottom:5px}
+.listening-only .words [lang] {display:none}
+.listening-only time {margin:0}
 .line svg {color:var(--muted); opacity:.7; width:18px}
 .line[aria-current] {background:var(--tint); box-shadow:inset 4px 0 var(--accent)}
 .line[aria-current] :is(time,svg,.number) {color:var(--accent); opacity:1}
@@ -80,6 +82,11 @@ time {display:block; color:var(--muted); font:12px/1.45 ui-monospace,monospace; 
 .status {color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums}
 #locate {min-height:36px; gap:6px; font-size:13px; color:var(--accent); font-weight:600}
 #locate svg {width:17px}
+#english {display:flex; align-items:center; gap:7px; min-height:44px; font-weight:500; color:var(--ink)}
+#english span {width:34px; height:20px; border-radius:12px; padding:3px; background:var(--muted)}
+#english span::before {content:""; display:block; width:14px; height:14px; border-radius:50%; background:white}
+#english[aria-checked=true] span {background:var(--primary)}
+#english[aria-checked=true] span::before {transform:translateX(14px)}
 #seek {display:block; appearance:none; width:100%; margin:0 0 7px; height:30px; background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--track) 0) center / 100% 5px no-repeat; touch-action:pan-y}
 #seek::-webkit-slider-thumb {appearance:none; width:15px; height:15px; border-radius:50%; background:var(--accent)}
 #seek::-moz-range-thumb {border:none; width:15px; height:15px; border-radius:50%; background:var(--accent)}

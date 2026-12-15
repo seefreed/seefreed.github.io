@@ -89,7 +89,11 @@ function practice(course, original){
        ${course.voices ? `<div class="voices" role="group" aria-label="朗读音色">
          ${course.voices.map(([name,label],i)=>`<button aria-pressed="${i===0}" title="${name} · ${i?'AI 合成':'原声'}">${name}<small>${label}</small></button>`).join('')}
        </div>` : ''}
-       <div class="status"><button id="locate" title="定位当前句"></button><span id="position"></span></div>
+       <div class="status">
+         <button id="locate" title="定位当前句"></button>
+         <button id="english" role="switch" aria-controls="transcript">显示英文<span aria-hidden="true"></span></button>
+         <span id="position"></span>
+       </div>
        <input id="seek" type="range" aria-label="播放进度" value="0" min="0" step=".001">
        <div class="buttons">
         <button id="mode"></button>
@@ -105,7 +109,7 @@ function practice(course, original){
     </div>
     <section class="script">
       <div class="sectionTitle"><h2>逐句精听</h2><span>点选句子循环播放</span></div>
-      <article></article>
+      <article id="transcript"></article>
       ${course.voices ? '<footer>原声 · Sean Banville<br>Heart、George 和 Emma 由 Kokoro AI 合成</footer>' : ''}
     </section>
    </div>`;
@@ -138,13 +142,28 @@ function practice(course, original){
       window.scrollBy({top:r.top-Math.max(8,(bottom-r.height)*.4),behavior:reduced?'instant':'smooth'});
     }
   }
+  const english=$('#english');
+  function showEnglish(visible){
+    english.setAttribute('aria-checked',visible);
+    $('#transcript').classList.toggle('listening-only',!visible);
+  }
+  showEnglish(storage.read('english','show')==='show');
+  english.onclick=()=>{
+    const visible=english.getAttribute('aria-checked')!=='true';
+    // Keep the sentence in view as the transcript contracts or expands.
+    const before=rows[index].getBoundingClientRect();
+    const bottom=mobile.matches ? $('.controls').getBoundingClientRect().top : innerHeight;
+    showEnglish(visible);
+    storage.write('english',visible?'show':'hide');
+    if(before.bottom>0 && before.top<bottom) follow();
+  };
   $('#locate').onclick=()=>follow(true);
   function highlight(i,scroll){
     if(i===index) return;
     if(index>=0) rows[index].removeAttribute('aria-current');
     index=i;
     rows[i].setAttribute('aria-current','true');
-    $('#locate').innerHTML=icon('wave')+course.id+' · '+pad(i+1)+' / '+rows.length;
+    $('#locate').innerHTML=icon('wave')+pad(i+1)+' / '+rows.length;
     if(scroll) follow();
   }
   const display = seconds => single ? seconds.toFixed(1)+'s' : clock(seconds);
