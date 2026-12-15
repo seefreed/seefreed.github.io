@@ -30,8 +30,6 @@ header {background:var(--paper); border-bottom:1px solid var(--edge)}
 .brand {font-size:21px; font-weight:800; gap:10px}
 .brand span {font-size:14px; font-weight:500; color:var(--muted); padding-left:14px; border-left:1px solid var(--track); margin-left:4px}
 i,.themes button,.buttons button,.rate {display:grid; place-items:center}
-.brand i {width:36px;height:36px;background:var(--primary);color:white;border-radius:12px}
-.brand svg {width:25px;height:25px;stroke-width:2.4}
 .themes {border-radius:50px; padding:3px; background:var(--bg); border:1px solid var(--edge)}
 .themes button {width:41px; height:36px; color:var(--muted); border-radius:40px}
 .themes svg {width:18px}
@@ -110,7 +108,7 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
   .wrap {width:min(92%,560px)}
   .top {height:64px}
   .brand {font-size:19px;gap:8px}
-  .brand i {width:32px;height:32px}
+  .brand img {width:32px;height:32px}
   .brand span {display:none}
   .themes button {width:42px; height:38px}
   .hero {border-radius:20px; padding:24px 16px; margin-top:18px}
