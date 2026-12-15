@@ -123,7 +123,7 @@ function practice(course, original){
        <button class="repeat-line" aria-label="单句循环第 ${i+1} 句" title="单句循环" aria-pressed="false">${icon('repeat')}</button>`;
     row.querySelector('[lang]').textContent=text;
     row.querySelector('.play-from').onclick=()=>playFrom(i);
-    row.querySelector('.repeat-line').onclick=()=>start(i,true);
+    row.querySelector('.repeat-line').onclick=()=>toggleRepeat(i);
     $('article').append(row);
     return row;
   });
@@ -215,7 +215,13 @@ function practice(course, original){
     updatePlay();
     if(go) run();
   }
-  mode.onclick=()=>start(index,!single,true,single?cues[index][0]:0);
+  function toggleRepeat(i){
+    if(!single || i!==index) return start(i,true);
+    // Clips include a trailing pause. Never seek beyond the sentence in the full track.
+    const [begin,end]=cues[i];
+    start(i,false,!audio.paused,Math.min(begin+audio.currentTime,end));
+  }
+  mode.onclick=()=>toggleRepeat(index);
   play.onclick=()=>{
     version++;
     if(audio.paused) run();
