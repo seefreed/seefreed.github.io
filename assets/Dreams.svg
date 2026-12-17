@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+  <defs>
+    <linearGradient id="sky" x2=".16" y2="1">
+      <stop stop-color="#25245e"/><stop offset=".6" stop-color="#665ab6"/><stop offset="1" stop-color="#dc9bce"/>
+    </linearGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#fff9b8"/><stop offset="1" stop-color="#ffb34e"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#fff1eb"/><stop offset="1" stop-color="#cabcfb"/>
+    </linearGradient>
+    <path id="star" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15" fill="#fff8c2"/>
+  </defs>
+  <rect width="600" height="300" fill="url(#sky)"/>
+  <circle cx="303" cy="151" r="134" fill="#ffcdbb" opacity=".1"/>
+  <g fill="#ffefd9">
+    <circle cx="49" cy="120" r="3"/><circle cx="143" cy="86" r="2"/><circle cx="204" cy="46" r="3"/>
+    <circle cx="298" cy="69" r="3"/><circle cx="352" cy="32" r="2"/><circle cx="400" cy="96" r="2"/>
+    <circle cx="494" cy="125" r="3"/><circle cx="546" cy="43" r="3"/><circle cx="151" cy="170" r="3"/>
+  </g>
+  <use href="#star" x="101" y="115"/><use href="#star" x="460" y="65"/>
+  <use href="#star" transform="translate(344 81) scale(1.3)"/>
+  <use href="#star" transform="translate(384 52) scale(.6)"/>
+  <use href="#star" transform="translate(548 97) scale(.65)"/>
+  <path fill="#a49ce5" d="M0 148Q46 130 76 182Q120 164 149 214L430 211Q456 159 501 178Q536 120 600 138V300H0"/>
+  <path fill="url(#moon)" d="M267 37A111 111 0 1 0 410 166A94 94 0 0 1 267 37"/>
+  <path fill="#2c2658" d="M267 212C279 150 317 125 359 147C391 162 391 212 361 223L274 228Z"/>
+  <path fill="#413674" d="M279 184Q293 135 336 141Q363 141 376 163Q345 140 316 178Z"/>
+  <path d="M219 175L220 140Q221 134 227 138L250 152Q264 148 279 153L301 137Q307 133 307 140L306 176C326 237 201 239 219 175" fill="#39316b"/>
+  <path d="M226 164L226 146L240 156ZM286 156L301 145L300 165Z" fill="#ec9caa"/>
+  <g stroke="#fff0d4" stroke-width="3.8" fill="none" stroke-linecap="round">
+    <path d="M236 182q7 9 15 0m21 0q7 9 15 0"/>
+    <path d="M227 192l-20-3m20 9-18 4m88-10 18-3m-18 9 18 4" stroke-width="2.5"/>
+  </g>
+  <path d="M257 192q5-3 10 0l-5 5Z" fill="#ffbfb9"/>
+  <path d="M0 211Q55 161 110 224Q149 190 198 218Q228 201 252 222Q292 210 332 222Q386 185 423 211Q481 164 516 225Q557 196 600 215V300H0" fill="url(#cloud)"/>
+  <path d="M371 173C390 213 351 222 321 218S270 212 278 234Q283 244 301 239" fill="none" stroke="#292453" stroke-width="19" stroke-linecap="round"/>
+  <path d="M278 234Q283 244 301 239" fill="none" stroke="#ffbf82" stroke-width="19" stroke-linecap="round"/>
+  <path fill="#9a8cd6" d="M0 248Q32 230 82 263Q138 221 199 274Q264 244 305 300Q368 243 423 261Q486 213 540 263Q570 245 600 245V300H0"/>
+  <use href="#star" x="420" y="226"/><use href="#star" transform="translate(177 121) scale(.7)"/>
+</svg>

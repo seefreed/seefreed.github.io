@@ -5,7 +5,8 @@ const voices = [
 const courses = [
   {id:'Airplanes', title:'飞机', time:'00:59', count:15, voices},
   {id:'Coffee', title:'咖啡', time:'00:58', count:15, voices},
-  {id:'Pensions', title:'养老金', time:'00:59', count:16, voices}
+  {id:'Pensions', title:'养老金', time:'00:59', count:16, voices},
+  {id:'Dreams', title:'梦境', time:'00:57', count:16, voices}
 ];
 const page = document.documentElement.dataset.page;
 const $ = selector => document.querySelector(selector);
