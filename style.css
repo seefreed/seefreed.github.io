@@ -74,8 +74,11 @@ nav svg {width:18px}
 .number {font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
 .words {flex:1; font:18px/1.5 Arial,sans-serif}
 time {display:block; color:var(--muted); font:12px/1.45 ui-monospace,monospace; margin-bottom:5px}
-.listening-only .words [lang] {display:none}
-.listening-only time {margin:0}
+.words [lang] {display:none}
+.show-english .words [lang=en],.show-chinese .words [lang=zh-CN] {display:block}
+.words [lang=zh-CN] {font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.show-english .words [lang=zh-CN] {margin-top:5px; font-size:15px; color:var(--muted)}
+#transcript:not(.show-english):not(.show-chinese) time {margin:0}
 .repeat-line svg {width:19px; height:19px}
 .line[aria-current] {background:var(--tint); box-shadow:inset 4px 0 var(--accent)}
 .line[aria-current] :is(time,.number) {color:var(--accent); opacity:1}
@@ -84,11 +87,11 @@ time {display:block; color:var(--muted); font:12px/1.45 ui-monospace,monospace; 
 .status {color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums}
 #locate {min-height:36px; gap:6px; font-size:13px; color:var(--accent); font-weight:600}
 #locate svg {width:17px}
-#english {display:flex; align-items:center; gap:7px; min-height:44px; font-weight:500; color:var(--ink)}
-#english span {width:34px; height:20px; border-radius:12px; padding:3px; background:var(--muted)}
-#english span::before {content:""; display:block; width:14px; height:14px; border-radius:50%; background:white}
-#english[aria-checked=true] span {background:var(--primary)}
-#english[aria-checked=true] span::before {transform:translateX(14px)}
+.languages {display:flex; gap:3px}
+.languages button {width:44px; height:44px; border-radius:14px; font-size:15px; font-weight:600;
+  background:var(--bg); color:var(--muted); box-shadow:inset 0 0 0 1px var(--edge)}
+.languages button[aria-pressed=true] {background:var(--primary); color:#fff; box-shadow:none}
+.languages button:disabled {opacity:.5; cursor:default}
 #seek {display:block; appearance:none; width:100%; margin:0 0 7px; height:30px; background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--track) 0) center / 100% 5px no-repeat; touch-action:pan-y}
 #seek::-webkit-slider-thumb {appearance:none; width:15px; height:15px; border-radius:50%; background:var(--accent)}
 #seek::-moz-range-thumb {border:none; width:15px; height:15px; border-radius:50%; background:var(--accent)}

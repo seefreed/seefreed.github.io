@@ -92,7 +92,10 @@ function practice(course, original){
        </div>` : ''}
        <div class="status">
          <button id="locate" title="定位当前句"></button>
-         <button id="english" role="switch" aria-controls="transcript">显示英文<span aria-hidden="true"></span></button>
+         <div class="languages" role="group" aria-label="字幕语言">
+           <button id="english" aria-label="英文原文" aria-controls="transcript" title="英文原文">英</button>
+           <button id="chinese" aria-label="中文翻译" aria-controls="transcript" title="中文翻译">中</button>
+         </div>
          <span id="position"></span>
        </div>
        <input id="seek" type="range" aria-label="播放进度" value="0" min="0" step=".001">
@@ -120,9 +123,10 @@ function practice(course, original){
     const row=document.createElement('div');
     row.className='line';
     row.innerHTML=`<button class="play-from" title="从第 ${i+1} 句开始连续播放"><span class="number">${pad(i+1)}</span>
-       <span class="words"><time>${stamp(a)} – ${stamp(b)}</time><span lang="en"></span></span></button>
+       <span class="words"><time>${stamp(a)} – ${stamp(b)}</time><span lang="en"></span><span lang="zh-CN"></span></span></button>
        <button class="repeat-line" aria-label="单句循环第 ${i+1} 句" title="单句循环" aria-pressed="false">${icon('repeat')}</button>`;
-    row.querySelector('[lang]').textContent=text;
+    row.querySelector('[lang=en]').textContent=text;
+    row.querySelector('[lang=zh-CN]').textContent=original.chinese?.[i] || '';
     row.querySelector('.play-from').onclick=()=>playFrom(i);
     row.querySelector('.repeat-line').onclick=()=>toggleRepeat(i);
     $('article').append(row);
@@ -145,21 +149,28 @@ function practice(course, original){
       window.scrollBy({top:r.top-Math.max(8,(bottom-r.height)*.4),behavior:reduced?'instant':'smooth'});
     }
   }
-  const english=$('#english');
-  function showEnglish(visible){
-    english.setAttribute('aria-checked',visible);
-    $('#transcript').classList.toggle('listening-only',!visible);
+  const transcript=$('#transcript');
+  function setupLanguage(key,defaultState){
+    const button=$('#'+key);
+    function setVisible(show){
+      button.setAttribute('aria-pressed',show);
+      transcript.classList.toggle('show-'+key,show);
+    }
+    setVisible(!button.disabled && storage.read(key,defaultState)==='show');
+    button.onclick=()=>{
+      const before=rows[index].getBoundingClientRect();
+      const bottom=mobile.matches ? $('.controls').getBoundingClientRect().top : innerHeight;
+      const show=button.getAttribute('aria-pressed')!=='true';
+      setVisible(show);
+      storage.write(key,show?'show':'hide');
+      if(before.bottom>0 && before.top<bottom) follow();
+    };
   }
-  showEnglish(storage.read('english','show')==='show');
-  english.onclick=()=>{
-    const visible=english.getAttribute('aria-checked')!=='true';
-    // Keep the sentence in view as the transcript contracts or expands.
-    const before=rows[index].getBoundingClientRect();
-    const bottom=mobile.matches ? $('.controls').getBoundingClientRect().top : innerHeight;
-    showEnglish(visible);
-    storage.write('english',visible?'show':'hide');
-    if(before.bottom>0 && before.top<bottom) follow();
-  };
+  const translated=original.chinese?.length===rows.length;
+  $('#chinese').disabled=!translated;
+  if(!translated) $('#chinese').title='中文翻译未加载，请刷新重试';
+  setupLanguage('english','show');
+  setupLanguage('chinese','hide');
   $('#locate').onclick=()=>follow(true);
   function highlight(i,scroll){
     if(i===index) return;
