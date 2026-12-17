@@ -36,7 +36,7 @@ function icon(name) {
 }
 const main = $('main');
 $('header').innerHTML = `<div class="wrap top">
-  <a class="brand" href="index.html"><img src="assets/tingke.svg" alt="" width="36" height="36">听刻<span>Listen A Minute</span></a>
+  <a class="brand" href="index.html"><img src="assets/tingke.svg?v=black1" alt="" width="36" height="36">听刻<span>Listen A Minute</span></a>
   <div class="themes" role="group" aria-label="外观"></div>
 </div>`;
 for(const [value,label,symbol] of [['light','浅色','sun'],['auto','跟随系统','auto'],['dark','深色','moon']]){
