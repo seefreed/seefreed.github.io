@@ -4,7 +4,8 @@ const voices = [
 ];
 const courses = [
   {id:'Airplanes', title:'飞机', time:'00:59', count:15, voices},
-  {id:'Coffee', title:'咖啡', time:'00:58', count:15, voices}
+  {id:'Coffee', title:'咖啡', time:'00:58', count:15, voices},
+  {id:'Pensions', title:'养老金', time:'00:59', count:16, voices}
 ];
 const page = document.documentElement.dataset.page;
 const $ = selector => document.querySelector(selector);
@@ -76,7 +77,7 @@ function library(){
 function practice(course, original){
   let {cues,full,clips}=original;
   const n = courses.indexOf(course);
-  const other = courses[(n+1)%courses.length];
+  const other = courses[n+1] || courses[n-1];
   main.className='wrap lesson'+(course.voices?' multi':'');
   main.innerHTML=`
    <nav><a href="index.html">${icon('back')}全部课程</a>

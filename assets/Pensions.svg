@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8ad8ce"/><stop offset="1" stop-color="#dbefc7"/></linearGradient>
+    <linearGradient id="rose" x2=".3" y2="1"><stop stop-color="#ffd3bd"/><stop offset="1" stop-color="#f58383"/></linearGradient>
+    <g id="coin">
+      <circle cx="3" cy="4" r="32" fill="#d2792b"/><circle r="32" fill="#ffdf79"/>
+      <circle r="25" fill="#f9b633" stroke="#efa126" stroke-width="2"/>
+      <path d="M0-18V18M9-10C5-15-9-14-9-6S10-2 9 6Q8 17-10 10" fill="none" stroke="#fff2a9" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="stack">
+      <rect x="-39" y="-14" width="78" height="16" rx="6" fill="#c97935"/>
+      <rect x="-39" y="-16" width="78" height="14" rx="5" fill="#f5ad34"/>
+      <path d="M-30-14v11m10-11v11m10-11v11" stroke="#ffdc78" stroke-width="6"/>
+      <ellipse cy="-15" rx="39" ry="5" fill="#ffe992"/>
+    </g>
+    <path id="leaf" d="M0 0Q-36-43-10-103Q30-65 0 0" fill="#318f78"/>
+    <path id="star" d="M0-14Q2-2 13 0Q2 2 0 14Q-2 2-13 0Q-2-2 0-14" fill="#fffbd5"/>
+  </defs>
+  <rect width="600" height="300" fill="url(#sky)"/>
+  <circle cx="335" cy="171" r="133" fill="#f2f4c6" opacity=".78"/>
+  <path d="M0 123Q55 117 148 178T372 162Q467 68 600 132V269H0" fill="#70bea1"/>
+  <path d="M0 186Q102 147 263 218T600 164V272H0" fill="#39977e"/>
+  <g transform="translate(495 235)"><use href="#leaf" transform="rotate(63) scale(1.4)"/><use href="#leaf" transform="rotate(-22)"/><use href="#leaf" transform="rotate(22) scale(1.45)"/></g>
+  <path d="M0 230Q212 215 600 231V300H0" fill="#f5e3b4"/>
+  <ellipse cx="298" cy="256" rx="232" ry="17" fill="#dfb67f"/>
+  <g transform="translate(124 250)"><use href="#stack"/><use href="#stack" y="-17"/><use href="#stack" y="-34"/><use href="#stack" y="-51"/></g>
+  <path d="M414 153C459 190 480 120 452 126S455 157 486 128" stroke="#df646c" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path fill="#d55d68" d="M202 200h61v49h-36q-11 0-12-13ZM326 201h50v50h-35q-10 0-10-14Z"/>
+  <path fill="url(#rose)" d="M181 158Q188 130 223 115L218 82Q246 82 268 104C341 76 440 107 440 174Q440 211 399 229L393 247Q391 257 381 257H352Q345 257 344 248L343 239Q302 247 264 238L260 251Q258 257 250 257H219Q214 257 212 248L206 227Q179 211 178 191Z"/>
+  <path d="M229 92l6 34 24-14Q244 97 229 92" fill="#ee8182"/>
+  <path d="M286 117Q320 110 347 118" fill="none" stroke="#953c4c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M178 153h15q12 0 12 17v19q0 14-10 14h-17Z" fill="#dd5a72"/>
+  <ellipse cx="178" cy="178" rx="17" ry="25" fill="#ffab9c"/>
+  <ellipse cx="174" cy="178" rx="4" ry="9" fill="#b84b5c"/>
+  <path d="M219 162q9-15 18 0" fill="none" stroke="#522d43" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="243" cy="178" rx="13" ry="7" fill="#ee777c"/>
+  <use href="#coin" transform="translate(317 58) rotate(13) scale(.93)"/>
+  <use href="#star" x="264" y="56"/><use href="#star" x="366" y="85"/>
+  <g transform="translate(460 253)"><use href="#stack"/><use href="#stack" y="-17"/><use href="#stack" y="-34"/></g>
+  <use href="#coin" transform="translate(408 232) rotate(-19) scale(.84)"/>
+  <use href="#coin" transform="translate(105 234) rotate(-20) scale(.8)"/>
+</svg>
