@@ -7,7 +7,8 @@ const courses = [
   {id:'Coffee', title:'咖啡', time:'00:58', count:15, voices},
   {id:'Pensions', title:'养老金', time:'00:59', count:16, voices},
   {id:'Dreams', title:'梦境', time:'00:57', count:16, voices},
-  {id:'Calories', title:'卡路里', time:'00:58', count:13, voices}
+  {id:'Calories', title:'卡路里', time:'00:58', count:13, voices},
+  {id:'Advice', title:'建议', time:'00:59', count:17, voices}
 ];
 const page = document.documentElement.dataset.page;
 const $ = selector => document.querySelector(selector);
