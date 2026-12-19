@@ -110,11 +110,9 @@ function library(){
 function practice(course, original){
   let {cues,full,clips}=original;
   const n = courses.indexOf(course);
-  const other = courses[n+1] || courses[n-1];
   main.className='wrap lesson'+(course.voices?' multi':'');
   main.innerHTML=`
-   <nav><a href="index.html">${icon('back')}全部课程</a>
-   <a href="${other.id}.html">${n+1<courses.length?'下一课':'上一课'} · ${other.id} ${icon('arrow')}</a></nav>
+   <nav><a href="index.html">${icon('back')}全部课程</a></nav>
    <div class="columns">
     <div class="panel">
       ${cover(course,n)}
