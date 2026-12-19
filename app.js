@@ -20,6 +20,8 @@ const paths = {
   auto:'M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm8 14v3m-4 0h8',
   back:'M20 12H4m7-7-7 7 7 7',
   arrow:'M4 12h16m-7-7 7 7-7 7',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+  clear:'M6 6l12 12M18 6 6 18',
   clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
   text:'M4 5h16M4 12h16M4 19h10',
   repeat:'M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3',
@@ -60,21 +62,50 @@ function cover(c,i){
 function library(){
   main.className='wrap library';
   main.innerHTML = `
-    <section class="hero">
-      <div><b>${icon('wave')} LISTEN A MINUTE</b>
-      <h1>一分钟英语精听<span>。</span></h1>
-      <p>听全文，逐句循环跟读。</p></div>
-      <img src="assets/headphones.svg" alt="">
-    </section>
-    <div class="sectionTitle"><h2>全部课程</h2><span>共 ${courses.length} 课</span></div>
-    <div class="grid">${courses.map((c,i)=>`
+    <form class="courseSearch" role="search">
+      <label for="query">${icon('search')}</label>
+      <input id="query" type="search" aria-label="搜索课程" placeholder="搜索中文或英文课名" aria-controls="courses"
+        autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button type="button" aria-label="清空搜索" hidden>${icon('clear')}</button>
+    </form>
+    <div class="sectionTitle"><h1>全部课程</h1><span role="status">共 ${courses.length} 课</span></div>
+    <div id="courses" class="grid">${courses.map((c,i)=>`
       <a class="card" href="${c.id}.html">
         ${cover(c,i)}
-        <div class="summary"><div><h3 lang="en">${c.id} <small lang="zh-CN">${c.title}</small></h3>
+        <div class="summary"><div><h2 lang="en">${c.id} <small lang="zh-CN">${c.title}</small></h2>
         <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句${c.voices ? `<span></span>${c.voices.length} 种音色` : ''}</div></div>
         <i>${icon('arrow')}</i></div>
       </a>`).join('')}</div>
+    <p class="empty" hidden>没有找到相关课程，试试其他关键词。</p>
     <footer>原声与原文来自 Sean Banville · Listen A Minute</footer>`;
+
+  const input = $('#query');
+  const clear = $('.courseSearch button');
+  const cards = main.querySelectorAll('.card');
+  function filterCourses(){
+    const query = input.value.trim().toLowerCase();
+    let count = 0;
+    courses.forEach(({id,title},i)=>{
+      const match = id.toLowerCase().includes(query) || title.includes(query);
+      cards[i].hidden = !match;
+      if(match) count++;
+    });
+    clear.hidden = !input.value;
+    $('.sectionTitle h1').textContent = query ? '搜索结果' : '全部课程';
+    $('.sectionTitle span').textContent = `共 ${count} 课`;
+    $('.empty').hidden = count > 0;
+  }
+  input.oninput = filterCourses;
+  clear.onclick = ()=>{
+    input.value = '';
+    filterCourses();
+    input.focus();
+  };
+  input.form.onsubmit = event=>{
+    event.preventDefault();
+    input.blur();
+  };
+  window.addEventListener('pageshow',filterCourses);
 }
 function practice(course, original){
   let {cues,full,clips}=original;
