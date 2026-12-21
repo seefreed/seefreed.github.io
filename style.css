@@ -72,11 +72,19 @@ nav svg {width:18px}
 .columns {display:grid; grid-template-columns:minmax(335px,36%) 1fr; align-items:start; gap:36px; padding-bottom:48px}
 .panel {position:sticky; top:20px}
 .title {padding:22px 22px 16px}
-.script .sectionTitle {margin:0 0 16px}
+.script .sectionTitle {margin:0 0 10px}
+#singleLoop {display:flex; align-items:center; gap:9px; min-height:44px; font-size:14px; font-weight:500; color:var(--muted)}
+#singleLoop span {width:40px; height:24px; padding:3px; border-radius:24px; background:var(--track)}
+#singleLoop span::before {content:""; display:block; width:18px; height:18px; border-radius:50%; background:white; box-shadow:0 1px 4px #191b3233}
+#singleLoop[aria-checked=true] {color:var(--accent)}
+#singleLoop[aria-checked=true] span {background:var(--primary)}
+#singleLoop[aria-checked=true] span::before {transform:translateX(16px)}
+@media(prefers-reduced-motion:no-preference){
+  #singleLoop span {transition:background-color .16s}
+  #singleLoop span::before {transition:transform .16s}
+}
 .line {display:flex; align-items:center; scroll-margin:12px}
-.play-from {flex:1; min-width:0; display:flex; text-align:left; align-items:center; align-self:stretch; padding:19px 8px 19px 22px; gap:17px}
-.repeat-line {display:grid; place-items:center; width:44px; height:44px; margin-right:9px; border-radius:50%; flex-shrink:0; color:var(--muted)}
-.repeat-line[aria-pressed=true] {color:white; background:var(--primary)}
+.play-from {flex:1; min-width:0; display:flex; text-align:left; align-items:center; align-self:stretch; padding:19px 22px; gap:17px}
 .line button {scroll-margin:inherit}
 .line+.line {border-top:1px solid var(--edge)}
 .number {font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
@@ -87,7 +95,6 @@ time {display:block; color:var(--muted); font:12px/1.45 ui-monospace,monospace; 
 .words [lang=zh-CN] {font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 .show-english .words [lang=zh-CN] {margin-top:5px; font-size:15px; color:var(--muted)}
 #transcript:not(.show-english):not(.show-chinese) time {margin:0}
-.repeat-line svg {width:19px; height:19px}
 .line[aria-current] {background:var(--tint); box-shadow:inset 4px 0 var(--accent)}
 .line[aria-current] :is(time,.number) {color:var(--accent); opacity:1}
 .line button:focus-visible {outline-offset:-3px}
@@ -118,7 +125,6 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
   .card:hover {transform:translateY(-4px); box-shadow:0 10px 27px #2417481c}
   .card:hover i {color:white; background:var(--primary)}
   .themes button:hover,nav a:hover {color:var(--accent)}
-  .repeat-line[aria-pressed=false]:hover {color:var(--accent); background:var(--bg)}
   .line:not([aria-current]) .play-from:hover,.buttons button:hover {background:var(--bg)}
 }
 @media(max-width:760px){
@@ -149,9 +155,8 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
   .panel .cover span {display:none}
   .title {padding:0}
   .title p {font-size:13px; margin-top:5px}
-  .script .sectionTitle {margin:23px 0 12px}
-  .play-from {padding:16px 5px 16px 13px; gap:11px}
-  .repeat-line {margin-right:3px}
+  .script .sectionTitle {margin:16px 0 5px}
+  .play-from {padding:16px 16px 16px 13px; gap:11px}
   .line {scroll-margin-bottom:calc(165px + env(safe-area-inset-bottom))}
   .words {font-size:17px}
   time,.number {font-size:11px}

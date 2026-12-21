@@ -144,23 +144,25 @@ function practice(course, original){
       </section>
     </div>
     <section class="script">
-      <div class="sectionTitle"><h2>逐句精听</h2><span>点句子连续播放，点右侧复读</span></div>
+      <div class="sectionTitle">
+        <h2>逐句精听</h2>
+        <button id="singleLoop" role="switch" aria-checked="false" aria-controls="transcript">单句循环<span aria-hidden="true"></span></button>
+      </div>
       <article id="transcript"></article>
       ${course.voices ? '<footer>原声 · Sean Banville<br>Heart、George 和 Emma 由 Kokoro AI 合成</footer>' : ''}
     </section>
    </div>`;
   const audio=new Audio(), bar=$('#seek'), play=$('#play'), mode=$('#mode'), speed=$('#speed');
+  const singleLoop=$('#singleLoop');
   audio.loop=true;
   const rows=cues.map(([a,b,text],i)=>{
     const row=document.createElement('div');
     row.className='line';
-    row.innerHTML=`<button class="play-from" title="从第 ${i+1} 句开始连续播放"><span class="number">${pad(i+1)}</span>
-       <span class="words"><time>${stamp(a)} – ${stamp(b)}</time><span lang="en"></span><span lang="zh-CN"></span></span></button>
-       <button class="repeat-line" aria-label="单句循环第 ${i+1} 句" title="单句循环" aria-pressed="false">${icon('repeat')}</button>`;
+    row.innerHTML=`<button class="play-from" title="播放第 ${i+1} 句"><span class="number">${pad(i+1)}</span>
+       <span class="words"><time>${stamp(a)} – ${stamp(b)}</time><span lang="en"></span><span lang="zh-CN"></span></span></button>`;
     row.querySelector('[lang=en]').textContent=text;
     row.querySelector('[lang=zh-CN]').textContent=original.chinese?.[i] || '';
     row.querySelector('.play-from').onclick=()=>playFrom(i);
-    row.querySelector('.repeat-line').onclick=()=>toggleRepeat(i);
     $('article').append(row);
     return row;
   });
@@ -240,15 +242,13 @@ function practice(course, original){
       }
     });
   }
-  function start(i,singleSentence,go=true,position=0){
+  function start(i,go=true,position=0){
     version++;
     audio.pause();
-    if(index>=0) rows[index].querySelector('.repeat-line').setAttribute('aria-pressed',false);
-    single=singleSentence;
-    if(single) rows[i].querySelector('.repeat-line').setAttribute('aria-pressed',true);
     audio.src='data:audio/mpeg;base64,'+(single?clips[i]:full);
     applyRate();
     audio.currentTime=position;
+    singleLoop.setAttribute('aria-checked',single);
     mode.innerHTML=icon('repeat')+(single?'单句循环':'全文循环');
     mode.title=single?'切换到全文循环':'切换到单句循环';
     mode.setAttribute('aria-label',mode.title);
@@ -259,13 +259,15 @@ function practice(course, original){
     updatePlay();
     if(go) run();
   }
-  function toggleRepeat(i){
-    if(!single || i!==index) return start(i,true);
-    // Clips include a trailing pause. Never seek beyond the sentence in the full track.
-    const [begin,end]=cues[i];
-    start(i,false,!audio.paused,Math.min(begin+audio.currentTime,end));
+  function toggleRepeat(){
+    // The full track uses absolute time, while each clip starts at zero.
+    const [begin,end]=cues[index];
+    const t=audio.currentTime;
+    const position=single ? Math.min(begin+t,end) : (t>=end ? 0 : Math.max(0,t-begin));
+    single=!single;
+    start(index,!audio.paused,position);
   }
-  mode.onclick=()=>toggleRepeat(index);
+  singleLoop.onclick=mode.onclick=toggleRepeat;
   play.onclick=()=>{
     version++;
     if(audio.paused) run();
@@ -273,17 +275,14 @@ function practice(course, original){
     updatePlay();
   };
   function playFrom(i){
-    const time=cues[i][0];
-    if(single) return start(i,false,true,time);
+    if(single) return start(i);
     version++;
-    audio.currentTime=time;
+    audio.currentTime=cues[i][0];
     highlight(i,true);
     run();
   }
   function step(d){
-    const i=(index+d+rows.length)%rows.length;
-    if(single) start(i,true);
-    else playFrom(i);
+    playFrom((index+d+rows.length)%rows.length);
   }
   $('#prev').onclick=()=>step(-1);
   $('#next').onclick=()=>step(1);
@@ -341,10 +340,10 @@ function practice(course, original){
         row.querySelector('time').textContent=stamp(a)+' – '+stamp(b);
       });
       $('.title p').textContent=i ? `${name} · AI 合成 · ${label}` : `Sean Banville · ${course.time}`;
-      start(index,single,true,single?0:cues[index][0]);
+      start(index,true,single?0:cues[index][0]);
     };
   });
-  start(0,false,false);
+  start(0,false);
 }
 if(page==='index') library();
 else if(window.lesson) practice(courses.find(c=>c.id===page),window.lesson);
