@@ -24,9 +24,9 @@ a {text-decoration:none}
 svg {width:21px; height:21px; flex-shrink:0}
 .wrap {width:min(1056px,92%); margin:auto}
 header {background:var(--paper); border-bottom:1px solid var(--edge)}
-.top,.sectionTitle,.summary,.status,nav,.buttons {display:flex; align-items:center; justify-content:space-between}
+.top,.sectionTitle,.summary,.status,.buttons {display:flex; align-items:center; justify-content:space-between}
 .top {height:76px}
-.brand,.themes,.meta,nav a,#locate {display:flex; align-items:center}
+.brand,.themes,.meta,.back,#locate {display:flex; align-items:center}
 .brand {font-size:21px; font-weight:800; gap:10px}
 .brand span {font-size:14px; font-weight:500; color:var(--muted); padding-left:14px; border-left:1px solid var(--track); margin-left:4px}
 i,.themes button,.buttons button,.rate {display:grid; place-items:center}
@@ -50,7 +50,7 @@ i,.themes button,.buttons button,.rate {display:grid; place-items:center}
 .courseSearch button svg {display:block; margin:auto; width:23px; height:23px; padding:3px; border-radius:50%; background:var(--bg)}
 .empty {padding:48px 0; text-align:center; color:var(--muted)}
 .sectionTitle {margin:26px 0 18px}
-.sectionTitle h1,.sectionTitle h2 {font-size:22px; letter-spacing:-.5px}
+.sectionTitle h1 {font-size:22px; letter-spacing:-.5px}
 .sectionTitle span,footer {color:var(--muted); font-size:14px}
 .grid {display:grid; grid-template-columns:1fr 1fr; gap:24px}
 .card,.panel,article {background:var(--paper); border-radius:22px; box-shadow:var(--shadow); border:1px solid var(--edge); overflow:hidden}
@@ -60,18 +60,16 @@ i,.themes button,.buttons button,.rate {display:grid; place-items:center}
 .cover span {position:absolute; left:18px; top:18px; border-radius:9px; padding:6px 11px; color:#fff; background:#191b32cb; font-weight:700; font-size:11px; letter-spacing:1.4px}
 .summary {padding:20px 25px 24px}
 .summary i {background:var(--tint); color:var(--accent); border-radius:50%; width:48px; height:48px}
-.summary h2,.lesson h1 {font-size:28px; letter-spacing:-.7px; line-height:1.3}
+.summary h2 {font-size:28px; letter-spacing:-.7px; line-height:1.3}
 small {font-weight:500; color:var(--muted); font-size:16px; margin-left:5px; letter-spacing:0}
-.meta,.title p {font-size:14px; color:var(--muted); margin-top:8px; gap:7px; font-variant-numeric:tabular-nums}
+.meta {font-size:14px; color:var(--muted); margin-top:8px; gap:7px; font-variant-numeric:tabular-nums}
 .meta span {width:3px;height:3px;border-radius:50%;background:currentColor;margin:0 5px}
 .meta svg {width:16px;height:16px}
 footer {text-align:center; font-size:12px; margin:40px 0}
-nav {height:76px}
-nav a {gap:7px; font-weight:500; font-size:14px; min-height:44px; color:var(--muted)}
-nav svg {width:18px}
-.columns {display:grid; grid-template-columns:minmax(335px,36%) 1fr; align-items:start; gap:36px; padding-bottom:48px}
+.back {gap:7px; min-height:44px; font-size:16px; font-weight:600}
+.back svg {width:20px}
+.columns {display:grid; grid-template-columns:minmax(335px,36%) 1fr; align-items:start; gap:36px; padding:24px 0 48px}
 .panel {position:sticky; top:20px}
-.title {padding:22px 22px 16px}
 .script .sectionTitle {margin:0 0 10px}
 #singleLoop {display:flex; align-items:center; gap:9px; min-height:44px; font-size:14px; font-weight:500; color:var(--muted)}
 #singleLoop span {width:40px; height:24px; padding:3px; border-radius:24px; background:var(--track)}
@@ -98,7 +96,7 @@ time {display:block; color:var(--muted); font:12px/1.45 ui-monospace,monospace; 
 .line[aria-current] {background:var(--tint); box-shadow:inset 4px 0 var(--accent)}
 .line[aria-current] :is(time,.number) {color:var(--accent); opacity:1}
 .line button:focus-visible {outline-offset:-3px}
-.controls {padding:0 20px 24px; background:var(--paper)}
+.controls {padding:15px 20px 24px; background:var(--paper)}
 .status {color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums}
 #locate {min-height:36px; gap:6px; font-size:13px; color:var(--accent); font-weight:600}
 #locate svg {width:17px}
@@ -124,7 +122,7 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
 @media(hover:hover){
   .card:hover {transform:translateY(-4px); box-shadow:0 10px 27px #2417481c}
   .card:hover i {color:white; background:var(--primary)}
-  .themes button:hover,nav a:hover {color:var(--accent)}
+  .themes button:hover,.back:hover {color:var(--accent)}
   .line:not([aria-current]) .play-from:hover,.buttons button:hover {background:var(--bg)}
 }
 @media(max-width:760px){
@@ -137,25 +135,18 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
   .courseSearch {margin-top:18px; border-radius:14px; padding-left:14px}
   .courseSearch input {height:46px}
   .sectionTitle {margin:22px 0 12px}
-  .sectionTitle h1,.sectionTitle h2 {font-size:19px}
+  .sectionTitle h1 {font-size:19px}
   .sectionTitle span {font-size:12px}
   .grid {grid-template-columns:1fr; gap:18px}
   .card,article {border-radius:18px}
   .cover span {top:13px;left:13px;font-size:10px}
   .summary {padding:15px 18px 17px}
   .summary i {width:44px; height:44px}
-  .summary h2,.lesson h1 {font-size:24px}
+  .summary h2 {font-size:24px}
   small {font-size:14px}
-  nav {height:54px}
-  nav a {font-size:13px}
-  .columns {display:block; padding-bottom:calc(175px + env(safe-area-inset-bottom))}
-  .panel {display:flex; align-items:center; gap:15px; position:static; background:none; border:none; border-radius:0; box-shadow:none; overflow:visible}
-  .panel .cover {width:32%; border-radius:13px}
-  .panel .cover img {aspect-ratio:1.45}
-  .panel .cover span {display:none}
-  .title {padding:0}
-  .title p {font-size:13px; margin-top:5px}
-  .script .sectionTitle {margin:16px 0 5px}
+  .columns {display:block; padding:8px 0 calc(175px + env(safe-area-inset-bottom))}
+  .panel {display:contents}
+  .script .sectionTitle {margin-bottom:5px}
   .play-from {padding:16px 16px 16px 13px; gap:11px}
   .line {scroll-margin-bottom:calc(165px + env(safe-area-inset-bottom))}
   .words {font-size:17px}
@@ -176,10 +167,7 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 @media(min-width:761px) and (max-height:540px){
-  .panel .cover {display:none}
   .panel {top:6px}
-  .title {padding-block:12px 0}
-  .title p {display:none}
 }
 @media(max-width:760px) and (max-height:480px){
   .controls {padding-block:0 max(5px, env(safe-area-inset-bottom)); display:grid; grid-template-columns:1fr 276px; column-gap:20px}
@@ -211,6 +199,5 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
   .voices {margin:0}
 }
 @media(min-width:761px) and (max-height:635px){
-  .multi .cover {display:none}
   .multi .panel {top:6px}
 }

@@ -41,7 +41,9 @@ function icon(name) {
 }
 const main = $('main');
 $('header').innerHTML = `<div class="wrap top">
-  <a class="brand" href="index.html"><img src="assets/tingke.svg?v=black1" alt="" width="36" height="36">听刻<span>Listen A Minute</span></a>
+  ${page==='index'
+    ? '<a class="brand" href="index.html"><img src="assets/tingke.svg?v=black1" alt="" width="36" height="36">听刻<span>Listen A Minute</span></a>'
+    : `<a class="back" href="index.html">${icon('back')}全部课程</a>`}
   <div class="themes" role="group" aria-label="外观"></div>
 </div>`;
 for(const [value,label,symbol] of [['light','浅色','sun'],['auto','跟随系统','auto'],['dark','深色','moon']]){
@@ -110,14 +112,10 @@ function library(){
 }
 function practice(course, original){
   let {cues,full,clips}=original;
-  const n = courses.indexOf(course);
   main.className='wrap lesson'+(course.voices?' multi':'');
   main.innerHTML=`
-   <nav><a href="index.html">${icon('back')}全部课程</a></nav>
    <div class="columns">
     <div class="panel">
-      ${cover(course,n)}
-      <div class="title"><h1>${course.id} <small>${course.title}</small></h1><p>Sean Banville · ${course.time}</p></div>
       <section class="controls" aria-label="播放器">
        ${course.voices ? `<div class="voices" role="group" aria-label="朗读音色">
          ${course.voices.map(([name,label],i)=>`<button aria-pressed="${i===0}" title="${name} · ${i?'AI 合成':'原声'}">${name}<small>${label}</small></button>`).join('')}
@@ -145,7 +143,7 @@ function practice(course, original){
     </div>
     <section class="script">
       <div class="sectionTitle">
-        <h2>逐句精听</h2>
+        <h1>逐句精听</h1>
         <button id="singleLoop" role="switch" aria-checked="false" aria-controls="transcript">单句循环<span aria-hidden="true"></span></button>
       </div>
       <article id="transcript"></article>
@@ -339,7 +337,6 @@ function practice(course, original){
         const [a,b]=cues[k];
         row.querySelector('time').textContent=stamp(a)+' – '+stamp(b);
       });
-      $('.title p').textContent=i ? `${name} · AI 合成 · ${label}` : `Sean Banville · ${course.time}`;
       start(index,true,single?0:cues[index][0]);
     };
   });
