@@ -31,6 +31,8 @@ const paths = {
   pause:'M6 4h4v16H6zM14 4h4v16h-4z',
   prev:'M4 4h3v16H4zM20 4L8 12l12 8z',
   next:'M17 4h3v16h-3zM4 4l12 8-12 8z',
+  headphones:'M3 16v-4a9 9 0 0 1 18 0v4M3 14q0-2 2-2h2v9H5q-2 0-2-2zM21 14q0-2-2-2h-2v9h2q2 0 2-2z',
+  keyboard:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M9 15h6',
   wave:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'
 };
 function icon(name) {
@@ -289,7 +291,7 @@ function practice(course, original){
   audio.ontimeupdate=sync;
   audio.onloadedmetadata=()=>{bar.max=audio.duration;applyRate();sync()};
   document.addEventListener('keydown',e=>{
-    if(e.code==='Space' && !e.target.closest('button,input,select,a')){
+    if(!main.hidden && e.code==='Space' && !e.target.closest('button,input,select,a')){
       e.preventDefault();
       if(!e.repeat) play.click();
     }
@@ -341,6 +343,12 @@ function practice(course, original){
     };
   });
   start(0,false);
+  setupDictation(original, ()=>{
+    // Cancel any pending voice change before starting a separate clip.
+    version++;
+    audio.pause();
+    return {index, clips, rate:Number(speed.value)};
+  });
 }
 if(page==='index') library();
 else if(window.lesson) practice(courses.find(c=>c.id===page),window.lesson);

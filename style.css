@@ -201,3 +201,50 @@ select {position:absolute; width:100%; height:100%; inset:0; opacity:0}
 @media(min-width:761px) and (max-height:635px){
   .multi .panel {top:6px}
 }
+
+/* Desktop listening and dictation */
+.top {position:relative}
+.practiceModes:not([hidden]) {
+  position:absolute; left:50%; transform:translateX(-50%); display:flex; padding:4px;
+  border-radius:24px; background:var(--bg); border:1px solid var(--edge);
+}
+.practiceModes button {
+  display:flex; gap:7px; align-items:center; padding:7px 22px; border-radius:20px;
+  font-size:15px; font-weight:600; color:var(--muted);
+}
+.practiceModes svg {width:18px; height:18px}
+.practiceModes button:hover,.dictNav button:enabled:hover,.shortcuts button:hover {color:var(--accent)}
+.practiceModes button[aria-pressed=true] {background:var(--primary); color:white}
+.writing {background:var(--paper)}
+.dictation:not([hidden]) {
+  min-height:calc(100vh - 77px); text-align:center; display:flex; flex-direction:column;
+  align-items:center; justify-content:space-between; padding:clamp(18px,4vh,48px) 0;
+  gap:clamp(28px,6vh,80px);
+}
+.dictNav,.shortcuts,.shortcuts button,.dictNav button {display:flex; align-items:center; justify-content:center}
+.dictNav {gap:16px; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--muted)}
+.dictNav button {width:38px; height:38px; border-radius:50%; background:var(--bg)}
+.dictNav button:disabled {opacity:.35; cursor:default}
+.dictNav svg {width:18px}
+.exercise {width:100%; padding-bottom:5vh; text-wrap:balance}
+.exercise h1 {max-width:34em; margin:auto; font-size:clamp(24px,2.2vw,32px); line-height:1.6; font-weight:500}
+.blanks {margin:clamp(36px,8vh,92px) auto 0; max-width:1000px; text-wrap:balance}
+.blanks input {
+  font:500 clamp(22px,2vw,28px)/1.5 ui-monospace,Consolas,monospace; text-align:center;
+  border:0; border-radius:0; border-bottom:2px solid var(--muted); background:none; color:var(--ink);
+  cursor:text; margin:11px 6px; padding:0 0 5px; caret-color:var(--accent); outline:none;
+}
+.blanks input[aria-invalid=false] {color:#137553; border-color:currentColor}
+.blanks input[aria-invalid=true] {color:#c4394d; border-color:currentColor}
+.dark .blanks input[aria-invalid=false] {color:#6fdeb1}
+.dark .blanks input[aria-invalid=true] {color:#ff8c97}
+.blanks input:focus {border-color:var(--accent); box-shadow:0 1px var(--accent)}
+.result {margin-top:15px; min-height:26px; font-size:15px; color:var(--muted)}
+.solution {margin:10px auto 0; max-width:44em; color:var(--accent); font-size:21px; font-weight:500}
+.shortcuts {gap:clamp(24px,5vw,74px)}
+.shortcuts button {gap:4px; padding:10px 0; font-size:16px; font-weight:600}
+.shortcuts kbd {
+  display:inline-block; min-width:28px; padding:4px 8px; font:14px/1.3 ui-monospace,monospace;
+  border-radius:8px; border:1px solid var(--track); background:var(--bg);
+}
+.shortcuts kbd:last-of-type {margin-right:7px}
