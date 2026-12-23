@@ -73,33 +73,69 @@ function library(){
         autocapitalize="none" autocorrect="off" spellcheck="false">
       <button type="button" aria-label="清空搜索" hidden>${icon('clear')}</button>
     </form>
-    <div class="sectionTitle"><h1>全部课程</h1><span role="status">共 ${courses.length} 课</span></div>
-    <div id="courses" class="grid">${courses.map((c,i)=>`
-      <a class="card" href="${c.id}.html">
-        ${cover(c,i)}
-        <div class="summary"><div><h2 lang="en">${c.id} <small lang="zh-CN">${c.title}</small></h2>
-        <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句${c.voices ? `<span></span>${c.voices.length} 种音色` : ''}</div></div>
-        <i>${icon('arrow')}</i></div>
-      </a>`).join('')}</div>
+    <div class="sectionTitle">
+      <h1>全部课程</h1>
+      <button id="alphabetical" aria-controls="courses" aria-label="A-Z 按首字母分组" title="按首字母分组">A-Z</button>
+      <span role="status"></span>
+    </div>
+    <div id="courses"></div>
     <p class="empty" hidden>没有找到相关课程，试试其他关键词。</p>
     <footer>原声与原文来自 Sean Banville · Listen A Minute</footer>`;
 
   const input = $('#query');
   const clear = $('.courseSearch button');
-  const cards = main.querySelectorAll('.card');
+  const toggle = $('#alphabetical');
+  const list = $('#courses');
+  let alphabetical = storage.read('courseView','cards') === 'az';
+
+  function renderAlphabetical(matches){
+    const groups = new Map();
+    for(const {id} of matches.sort((a,b)=>a.id.localeCompare(b.id,'en'))){
+      const letter = id[0].toUpperCase();
+      if(!groups.has(letter)) groups.set(letter,[]);
+      groups.get(letter).push(id);
+    }
+    list.innerHTML = Array.from(groups,([letter,ids])=>`
+      <section class="letterGroup" lang="en">
+        <h2>${letter}</h2>
+        <div>${ids.map(id=>`<a href="${id}.html">${id}</a>`).join('')}</div>
+      </section>`).join('');
+  }
+  function renderCards(){
+    list.innerHTML = courses.map((c,i)=>`
+      <a class="card" href="${c.id}.html">
+        ${cover(c,i)}
+        <div class="summary"><div><h2 lang="en">${c.id} <small lang="zh-CN">${c.title}</small></h2>
+        <div class="meta">${icon('clock')}${c.time}<span></span>${icon('text')}${c.count} 句${c.voices ? `<span></span>${c.voices.length} 种音色` : ''}</div></div>
+        <i>${icon('arrow')}</i></div>
+      </a>`).join('');
+  }
   function filterCourses(){
     const query = input.value.trim().toLowerCase();
-    let count = 0;
-    courses.forEach(({id,title},i)=>{
-      const match = id.toLowerCase().includes(query) || title.includes(query);
-      cards[i].hidden = !match;
-      if(match) count++;
-    });
+    const matches = courses.filter(({id,title})=>id.toLowerCase().includes(query) || title.includes(query));
+    if(alphabetical){
+      renderAlphabetical(matches);
+    } else {
+      const visible = new Set(matches);
+      courses.forEach((course,i)=>list.children[i].hidden = !visible.has(course));
+    }
     clear.hidden = !input.value;
     $('.sectionTitle h1').textContent = query ? '搜索结果' : '全部课程';
-    $('.sectionTitle span').textContent = `共 ${count} 课`;
-    $('.empty').hidden = count > 0;
+    $('.sectionTitle span').textContent = `共 ${matches.length} 课`;
+    $('.empty').hidden = matches.length > 0;
   }
+  function renderView(){
+    toggle.setAttribute('aria-pressed',alphabetical);
+    list.className = alphabetical ? 'alphabet' : 'grid';
+    if(!alphabetical) renderCards();
+    filterCourses();
+  }
+  toggle.onclick = ()=>{
+    alphabetical = !alphabetical;
+    storage.write('courseView',alphabetical ? 'az' : 'cards');
+    renderView();
+  };
+  renderView();
   input.oninput = filterCourses;
   clear.onclick = ()=>{
     input.value = '';
