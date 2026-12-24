@@ -8,7 +8,10 @@ const courses = [
   {id:'Pensions', title:'养老金', time:'00:59', count:16, voices},
   {id:'Dreams', title:'梦境', time:'00:57', count:16, voices},
   {id:'Calories', title:'卡路里', time:'00:58', count:13, voices},
-  {id:'Advice', title:'建议', time:'00:59', count:17, voices}
+  {id:'Advice', title:'建议', time:'00:59', count:17, voices},
+  {id:'Accidents', title:'意外事故', time:'01:02', count:14,
+    voices:[['ChatGPT','英式女声'],['Sean','原声']],
+    credits:'英式女声由 ChatGPT 生成<br>原文与原声 · <a href="https://listenaminute.com/a/accidents.html">Sean Banville · Listen A Minute</a>'}
 ];
 const page = document.documentElement.dataset.page;
 const $ = selector => document.querySelector(selector);
@@ -156,7 +159,7 @@ function practice(course, original){
     <div class="panel">
       <section class="controls" aria-label="播放器">
        ${course.voices ? `<div class="voices" role="group" aria-label="朗读音色">
-         ${course.voices.map(([name,label],i)=>`<button aria-pressed="${i===0}" title="${name} · ${i?'AI 合成':'原声'}">${name}<small>${label}</small></button>`).join('')}
+         ${course.voices.map(([name,label],i)=>`<button aria-pressed="${i===0}" title="${name} · ${name==='Sean'?'原声':'AI 合成'}">${name}<small>${label}</small></button>`).join('')}
        </div>` : ''}
        <div class="status">
          <button id="locate" title="定位当前句"></button>
@@ -185,7 +188,7 @@ function practice(course, original){
         <button id="singleLoop" role="switch" aria-checked="false" aria-controls="transcript">单句循环<span aria-hidden="true"></span></button>
       </div>
       <article id="transcript"></article>
-      ${course.voices ? '<footer>原声 · Sean Banville<br>Heart、George 和 Emma 由 Kokoro AI 合成</footer>' : ''}
+      ${course.voices ? `<footer>${course.credits || '原声 · Sean Banville<br>Heart、George 和 Emma 由 Kokoro AI 合成'}</footer>` : ''}
     </section>
    </div>`;
   const audio=new Audio(), bar=$('#seek'), play=$('#play'), mode=$('#mode'), speed=$('#speed');
